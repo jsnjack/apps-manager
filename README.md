@@ -23,7 +23,8 @@ installed and updated, including what it installed in the background. Below
 or beside them, each APK on the release has a row with its installed and
 released versions, size and age. **Install** installs an app that is not on
 the device, **Update** installs a newer release, **Retry** repeats a failed
-install, and **Open** starts an installed app. An APK that is not one of the
+install, and **Open** starts an installed app. The ⋮ menu of an installed
+app has **Uninstall**, which Android confirms. An APK that is not one of the
 known apps shows with a name made from its file name; App Manager learns its
 package when it installs it.
 

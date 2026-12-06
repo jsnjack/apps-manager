@@ -19,7 +19,9 @@ column, at most 760 dp wide, with the recent activity below the apps.
 - **Apps**: one row per APK on the release, with a dot in the ring's colour
   for its state, the version line ("0.55.0 → 0.59.8 · 3.7 MB · 2 days ago")
   and its action: Update, Install, Open or Retry. While an APK downloads, a
-  ring around its icon shows the percentage.
+  ring around its icon shows the percentage. An installed app's row ends in a
+  ⋮ menu with **Uninstall** (docs/updating.md); App Manager's own row has
+  none.
 - **Install updates automatically**: the switch for background installs.
 
 ## Activity log
@@ -29,11 +31,14 @@ at most 50 (`core/Activity.kt`):
 
 - **Found**: after a check, for each update of an installed app, unless the
   log already has that app and version as found, installed or updated. So a
-  version is found once, however often the check runs.
+  version is found once, however often the check runs; uninstalls and
+  failures do not count.
 - **Installed** or **Updated**: from the install result; "updated" when a
   version was installed before. `background` is true when the screen was
   closed.
 - **Failed**: the install result's message.
+- **Uninstalled**, or a failed uninstall with its message. Cancelling
+  Android's question records nothing.
 
 The age in a row is the time the APK was uploaded to the release
 (`updated_at` of the asset).

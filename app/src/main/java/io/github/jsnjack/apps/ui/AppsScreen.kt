@@ -38,7 +38,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -62,6 +66,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
@@ -151,6 +156,7 @@ fun AppsScreen(updater: Updater, settings: Settings) {
     val onCheck = { scope.launch { updater.check() }; Unit }
     val onUpdateAll = { scope.launch { updater.installUpdates() }; Unit }
     val onInstall = { row: AppRow -> scope.launch { updater.install(row.entry) }; Unit }
+    val actions = RowActions(onInstall, onUninstall = { updater.uninstall(it.entry) })
     val autoSwitch: @Composable () -> Unit = {
         AutoInstallSwitch(autoInstall) {
             autoInstall = it
@@ -172,7 +178,7 @@ fun AppsScreen(updater: Updater, settings: Settings) {
                             item { autoSwitch() }
                         }
                         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            appRows(rows, progress, onInstall)
+                            appRows(rows, progress, actions)
                         }
                     }
                 } else {
@@ -183,7 +189,7 @@ fun AppsScreen(updater: Updater, settings: Settings) {
                     ) {
                         items(setup) { SetupBanner(it) }
                         item { SummaryPanel(summary, emptyList(), status, rows.size, 0, ringSize = 92.dp) }
-                        appRows(rows, progress, onInstall)
+                        appRows(rows, progress, actions)
                         item { RecentPanel(events, status, rows.size, RECENT_NARROW) }
                         item { autoSwitch() }
                     }
@@ -193,8 +199,13 @@ fun AppsScreen(updater: Updater, settings: Settings) {
     }
 }
 
-private fun LazyListScope.appRows(rows: List<AppRow>, progress: Map<String, InstallProgress>, onInstall: (AppRow) -> Unit) {
-    items(rows, key = { it.entry.asset.name }) { row -> AppRowCard(row, progress[row.entry.asset.name]) { onInstall(row) } }
+/** What a row's buttons and menu do. */
+private class RowActions(val onInstall: (AppRow) -> Unit, val onUninstall: (AppRow) -> Unit)
+
+private fun LazyListScope.appRows(rows: List<AppRow>, progress: Map<String, InstallProgress>, actions: RowActions) {
+    items(rows, key = { it.entry.asset.name }) { row ->
+        AppRowCard(row, progress[row.entry.asset.name], onInstall = { actions.onInstall(row) }, onUninstall = { actions.onUninstall(row) })
+    }
 }
 
 @Composable
@@ -346,6 +357,8 @@ private fun eventText(context: Context, event: ActivityEvent): String {
         ActivityEvent.Kind.INSTALLED -> context.getString(R.string.feed_installed, event.name, version)
         ActivityEvent.Kind.UPDATED -> context.getString(R.string.feed_updated, event.name, version)
         ActivityEvent.Kind.FAILED -> context.getString(R.string.feed_failed, event.name) + (event.detail?.let { ": $it" } ?: "")
+        ActivityEvent.Kind.UNINSTALLED -> context.getString(R.string.feed_uninstalled, event.name)
+        ActivityEvent.Kind.UNINSTALL_FAILED -> context.getString(R.string.feed_uninstall_failed, event.name) + (event.detail?.let { ": $it" } ?: "")
     }
 }
 
@@ -359,7 +372,7 @@ private fun feedTime(context: Context, at: Long): String {
 }
 
 @Composable
-private fun AppRowCard(row: AppRow, progress: InstallProgress?, onInstall: () -> Unit) {
+private fun AppRowCard(row: AppRow, progress: InstallProgress?, onInstall: () -> Unit, onUninstall: () -> Unit) {
     val context = LocalContext.current
     val packageName = row.entry.packageName
     val busy = progress != null && progress !is InstallProgress.Failed
@@ -398,6 +411,30 @@ private fun AppRowCard(row: AppRow, progress: InstallProgress?, onInstall: () ->
             row.state == AppState.UPDATE_AVAILABLE -> Button(onClick = onInstall) { Text(stringResource(R.string.update)) }
             row.state == AppState.NOT_INSTALLED -> FilledTonalButton(onClick = onInstall) { Text(stringResource(R.string.install)) }
             launch != null && !row.entry.isSelf -> FilledTonalButton(onClick = { context.startSafely(launch) }) { Text(stringResource(R.string.open)) }
+        }
+        // App Manager's own row has no menu: uninstalling it is for Android's settings.
+        if (!busy && row.installedVersion != null && packageName != null && !row.entry.isSelf) {
+            RowMenu(row.entry.name, onUninstall)
+        }
+    }
+}
+
+/** The ⋮ menu at the end of an installed app's row. */
+@Composable
+private fun RowMenu(name: String, onUninstall: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.more_actions, name))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.uninstall)) },
+                onClick = {
+                    open = false
+                    onUninstall()
+                },
+            )
         }
     }
 }

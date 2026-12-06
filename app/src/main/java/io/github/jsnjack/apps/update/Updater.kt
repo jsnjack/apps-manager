@@ -222,6 +222,39 @@ class Updater(
         if (!screenOpen) notifier.failed(file, nameOf(file), message)
     }
 
+    /** Asks Android to uninstall [entry]'s app; Android asks the user first, then [onUninstalled] follows. */
+    fun uninstall(entry: AppEntry) {
+        val packageName = entry.packageName ?: return
+        try {
+            installer.uninstall(packageName, entry.asset.name)
+        } catch (e: IOException) {
+            onUninstallFailed(entry.asset.name, e.message ?: "Android refused the uninstall")
+        }
+    }
+
+    /** Android asks the user to accept uninstalling [file]'s app. Only the screen starts an uninstall, so only the screen shows it. */
+    fun onUninstallConfirmationNeeded(file: String, confirm: Intent?) {
+        when {
+            confirm == null -> onUninstallFailed(file, "Android asked for a confirmation but sent no screen for it")
+            !(screenOpen && confirmationFlow.tryEmit(confirm)) -> Log.i(LOG_TAG, "uninstall of $file not asked: the screen closed")
+        }
+    }
+
+    /** [file]'s app is uninstalled. */
+    fun onUninstalled(file: String) {
+        Log.i(LOG_TAG, "uninstalled $file")
+        val version = rows.value.firstOrNull { it.entry.asset.name == file }?.installedVersion
+        setProgress(file, null)
+        refresh()
+        record(ActivityEvent(System.currentTimeMillis(), ActivityEvent.Kind.UNINSTALLED, file, nameOf(file), version))
+    }
+
+    /** Uninstalling [file]'s app failed with [message]. */
+    fun onUninstallFailed(file: String, message: String) {
+        Log.w(LOG_TAG, "uninstall of $file failed: $message")
+        record(ActivityEvent(System.currentTimeMillis(), ActivityEvent.Kind.UNINSTALL_FAILED, file, nameOf(file), detail = message))
+    }
+
     private fun recordFoundUpdates() {
         val updates = rows.value.mapNotNull { row ->
             val version = row.entry.asset.version

@@ -13,4 +13,10 @@ class ManifestTest {
         // Without it Android ignores USER_ACTION_NOT_REQUIRED, and every update asks the user.
         assertTrue(manifest.contains("\"android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION\""))
     }
+
+    @Test
+    fun `declares the permission that lets a row's menu uninstall its app`() {
+        // Without it PackageInstaller.uninstall throws a SecurityException.
+        assertTrue(manifest.contains("\"android.permission.REQUEST_DELETE_PACKAGES\""))
+    }
 }

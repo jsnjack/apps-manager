@@ -71,6 +71,26 @@ class ApkInstaller(private val context: Context) {
         }
     }
 
+    /**
+     * Asks Android to uninstall [packageName], the app of the release file
+     * [file]. Android always asks the user first; the result arrives at
+     * [InstallResultReceiver].
+     */
+    fun uninstall(packageName: String, file: String) {
+        // Its own action keeps this result apart from install sessions', whose request codes are session ids.
+        val intent = Intent(context, InstallResultReceiver::class.java)
+            .setAction(InstallResultReceiver.ACTION_UNINSTALL)
+            .putExtra(InstallResultReceiver.EXTRA_FILE, file)
+        val result = PendingIntent.getBroadcast(
+            context, packageName.hashCode(), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+        )
+        try {
+            context.packageManager.packageInstaller.uninstall(packageName, result.intentSender)
+        } catch (e: SecurityException) {
+            throw IOException("Android refused to uninstall $file: ${e.message}", e)
+        }
+    }
+
     private fun resultIntent(sessionId: Int, file: String): PendingIntent {
         val intent = Intent(context, InstallResultReceiver::class.java).putExtra(InstallResultReceiver.EXTRA_FILE, file)
         // Mutable: the installer adds the status and, when it needs the user, the confirmation screen.

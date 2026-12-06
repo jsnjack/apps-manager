@@ -58,7 +58,7 @@ prompt only when all of these hold:
 - App Manager declares `UPDATE_PACKAGES_WITHOUT_USER_ACTION` (a normal
   permission, granted at install). Without it Android ignores the setting.
   The running App Manager must hold it, so 0.2.1, the first version that
-  declares it, is expected to ask once more when it replaces 0.2.0.
+  declares it, asked once more when it replaced 0.2.0.
 - The app targets API 34 or higher on Android 16, and 35 or higher on
   Android 17; Android raises this every year. DeskLink targets 35.
 
@@ -74,6 +74,17 @@ installed from downloaded or local files, not for apps from a store.
 
 "Update all" installs the manager itself last, because installing it ends
 the app's process.
+
+## Uninstalling
+
+A row's ⋮ menu calls `PackageInstaller.uninstall`, with the
+`REQUEST_DELETE_PACKAGES` permission (normal). Only system apps holding
+`DELETE_PACKAGES` and device-owner apps can uninstall without the user, so
+Android always answers `STATUS_PENDING_USER_ACTION` with its own question,
+which the screen shows. The result comes back to `InstallResultReceiver` with the
+action `UNINSTALL_RESULT`, which keeps it apart from install sessions'
+results. After an uninstall, the row offers Install again; that install asks
+once, as every first install does.
 
 ## Google's developer verification (2027)
 
@@ -108,9 +119,12 @@ dashboard (docs/screen.md) replaced:
   back on its screen as 0.2.0, its own installer of record. Android asked
   first (its confirmation, then Play Protect), because App Manager did not
   declare `UPDATE_PACKAGES_WITHOUT_USER_ACTION`; 0.2.1 adds it.
+- The self-update 0.2.0 → 0.2.1 on 2026-12-07: Android asked once more, as
+  expected; afterwards `dumpsys package` lists
+  `UPDATE_PACKAGES_WITHOUT_USER_ACTION: granted=true`.
 
 Not yet tested: an update without a prompt (from 0.2.1 on, with a new release
-of an app that App Manager installed), the battery exemption card,
+of an app that App Manager installed), uninstalling, the battery exemption card,
 background checks after the first, the dashboard in portrait and on a phone,
 Retry, and the Galaxy A56. The first test found the first background check
 installing updates right when the app was first opened; the check now starts

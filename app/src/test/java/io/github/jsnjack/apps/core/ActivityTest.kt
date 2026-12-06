@@ -43,4 +43,10 @@ class ActivityTest {
         val log = listOf(event(1, Kind.FAILED, version = "0.24.0"))
         assertEquals(1, newlyFound(listOf(Available("wallet.apk", "Wallet", Version(0, 24, 0))), log, atMillis = 2).size)
     }
+
+    @Test
+    fun `an uninstall or a failed one does not count as found`() {
+        val log = listOf(event(1, Kind.UNINSTALLED, version = "0.24.0"), event(2, Kind.UNINSTALL_FAILED, version = "0.24.0"))
+        assertEquals(1, newlyFound(listOf(Available("wallet.apk", "Wallet", Version(0, 24, 0))), log, atMillis = 3).size)
+    }
 }

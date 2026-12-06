@@ -29,6 +29,12 @@ data class ActivityEvent(
 
         /** An install failed; [detail] says why. */
         FAILED,
+
+        /** An app was uninstalled from its row's menu. */
+        UNINSTALLED,
+
+        /** An uninstall failed; [detail] says why. */
+        UNINSTALL_FAILED,
     }
 }
 
@@ -39,9 +45,12 @@ data class Available(val file: String, val name: String, val version: Version)
 fun withEvents(log: List<ActivityEvent>, events: List<ActivityEvent>, max: Int = MAX_EVENTS): List<ActivityEvent> =
     (events + log).sortedByDescending { it.atMillis }.take(max)
 
+/** The events that mean a version reached the user: found, or installed. */
+private val SEEN = setOf(ActivityEvent.Kind.FOUND, ActivityEvent.Kind.INSTALLED, ActivityEvent.Kind.UPDATED)
+
 /** FOUND events, at [atMillis], for the [updates] that [log] has not yet recorded as found or installed. */
 fun newlyFound(updates: List<Available>, log: List<ActivityEvent>, atMillis: Long): List<ActivityEvent> {
-    val seen = log.filter { it.kind != ActivityEvent.Kind.FAILED }.map { it.file to it.version }.toSet()
+    val seen = log.filter { it.kind in SEEN }.map { it.file to it.version }.toSet()
     return updates
         .filter { (it.file to it.version.toString()) !in seen }
         .map { ActivityEvent(atMillis, ActivityEvent.Kind.FOUND, it.file, it.name, it.version.toString()) }

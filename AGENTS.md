@@ -35,7 +35,8 @@ app/src/main/java/io/github/jsnjack/apps/
                  the catalog of known apps, AppState, the app key check, the summary
                  for the ring, the activity log
   net/           GitHubClient: the release listing (ETag, size limit) and APK downloads
-  install/       ApkInstaller (inspect an APK, commit a PackageInstaller session), InstallResultReceiver
+  install/       ApkInstaller (inspect an APK, commit a PackageInstaller session, uninstall),
+                 InstallResultReceiver (install and uninstall results)
   update/        Updater (state flows, check, install, install results, activity), CheckWorker
   store/         Settings: stored listing, ETag, check times, automatic installs, learned apps,
                  activity log
