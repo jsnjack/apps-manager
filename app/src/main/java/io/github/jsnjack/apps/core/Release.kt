@@ -4,6 +4,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import java.time.Instant
+import java.time.format.DateTimeParseException
 
 /** Where the install page keeps every app's APK: one asset per app, its label the version. */
 const val RELEASE_API_URL = "https://api.github.com/repos/jsnjack/android-apps/releases/tags/apps"
@@ -28,6 +30,14 @@ data class ReleaseAsset(
 ) {
     /** The version from the label, or null when the label is missing or not a version. */
     val version: Version? get() = Version.parse(label)
+
+    /** When the APK was uploaded, in epoch milliseconds, or null when GitHub's timestamp is missing or unreadable. */
+    val uploadedAtMillis: Long?
+        get() = try {
+            Instant.parse(updatedAt).toEpochMilli()
+        } catch (_: DateTimeParseException) {
+            null
+        }
 }
 
 @Serializable

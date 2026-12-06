@@ -24,6 +24,14 @@ class ReleaseTest {
     }
 
     @Test
+    fun `reads when the APK was uploaded`() {
+        val asset = parseRelease(release(asset("wallet.apk"))).single()
+        assertEquals(java.time.Instant.parse("2026-12-06T14:56:51Z").toEpochMilli(), asset.uploadedAtMillis)
+        assertNull(asset.copy(updatedAt = "").uploadedAtMillis)
+        assertNull(asset.copy(updatedAt = "yesterday").uploadedAtMillis)
+    }
+
+    @Test
     fun `an asset without a label has no version`() {
         assertNull(parseRelease(release(asset("wallet.apk", label = null))).single().version)
     }

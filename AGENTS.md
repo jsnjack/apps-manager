@@ -23,6 +23,7 @@ installers and of Google's developer registration.
 | Working on | Read |
 |---|---|
 | checking the release, the catalog, background checks, the install session, confirmations, Samsung limits, developer verification, what is tested | [docs/updating.md](docs/updating.md) |
+| the dashboard, the activity log, bundled icons (`make icons`), the colours | [docs/screen.md](docs/screen.md) |
 
 ---
 
@@ -31,12 +32,15 @@ installers and of Google's developer registration.
 ```
 app/src/main/java/io/github/jsnjack/apps/
   core/          plain Kotlin with JVM tests: Version, release parsing and its limits,
-                 the catalog of known apps, AppState, the app key check
+                 the catalog of known apps, AppState, the app key check, the summary
+                 for the ring, the activity log
   net/           GitHubClient: the release listing (ETag, size limit) and APK downloads
   install/       ApkInstaller (inspect an APK, commit a PackageInstaller session), InstallResultReceiver
-  update/        Updater (state flows, check, install, install results), CheckWorker (WorkManager)
-  store/         Settings: stored listing, ETag, check times, automatic installs, learned apps
-  ui/            AppsScreen (list, setup cards, switch) and the Material You theme
+  update/        Updater (state flows, check, install, install results, activity), CheckWorker
+  store/         Settings: stored listing, ETag, check times, automatic installs, learned apps,
+                 activity log
+  ui/            AppsScreen (dashboard: ring, recent activity, app rows, setup banners),
+                 AppIcon (bundled icons), the brand-colour theme
   AppsApplication.kt  wires Settings, Notifier and Updater; schedules CheckWorker
   Notifier.kt    the "needs your tap" and "installed" notification channels
 ```
@@ -94,3 +98,5 @@ logcat tag is `AppManager` (`LOG_TAG`).
   install over a released App Manager.
 - Never uninstall an app or clear its data on a device to get past an install
   error (AGENTS.android.md).
+- A new app on the install page gets its bundled icon from `ICON_APPS` in the
+  Makefile, `make icons` and `BUNDLED_ICONS` in `ui/AppIcon.kt`.

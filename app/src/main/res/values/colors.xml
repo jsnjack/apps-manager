@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The launcher icon's blue, the install page's accent. -->
+<!-- The app's colours in light mode (docs/prototypes.html, look C); values-night has the dark ones. -->
 <resources>
+    <!-- The launcher icon's blue, the install page's accent. -->
     <color name="launcher_blue_light">#FF3B82F6</color>
     <color name="launcher_blue_dark">#FF1D4ED8</color>
+
+    <color name="am_bg">#FFF3F5F9</color>
+    <color name="am_surface">#FFFFFFFF</color>
+    <color name="am_surface2">#FFEEF1F6</color>
+    <color name="am_line">#FFE2E6EE</color>
+    <color name="am_fg">#FF101521</color>
+    <color name="am_muted">#FF5D6676</color>
+    <color name="am_brand">#FF2563EB</color>
+    <color name="am_ok">#FF059669</color>
+    <color name="am_missing">#FF9CA3AF</color>
 </resources>

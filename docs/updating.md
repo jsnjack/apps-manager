@@ -79,7 +79,8 @@ not known yet. `adb install` stays exempt.
 
 `make check` (JVM tests, lint) and the signed release APK, and on a Galaxy
 Tab S9 (SM-X710, One UI 8.5, Android 16) on 2026-12-06 with the 0.1.0
-release build installed over adb:
+release build installed over adb, which still had the plain list that the
+dashboard (docs/screen.md) replaced:
 
 - The release listing, the list with installed versions and icons, and the
   setup cards.
@@ -89,9 +90,14 @@ release build installed over adb:
   became its installer of record, with package source "store"
   (`packageSource=2` in `dumpsys package`).
 - Installing StreamBox 0.40.0 the same way.
+- The dashboard (docs/screen.md), installed over it later that day: in
+  landscape it shows two columns, the ring (3 of 6 current), the latest check
+  under Recent, the battery banner, and the rows with bundled icons, status
+  dots and version lines.
 
 Not yet tested: an update without a prompt (it needs a new release of an app
 that App Manager installed), the self-update, the battery exemption card,
-background checks after the first, and the Galaxy A56. The first test found
-the first background check installing updates right when the app was first
-opened; the check now starts 6 hours after scheduling.
+background checks after the first, the dashboard in portrait and on a phone,
+Retry, and the Galaxy A56. The first test found the first background check
+installing updates right when the app was first opened; the check now starts
+6 hours after scheduling.

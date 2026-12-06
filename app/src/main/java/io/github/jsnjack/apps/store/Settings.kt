@@ -2,7 +2,9 @@ package io.github.jsnjack.apps.store
 
 import android.content.Context
 import androidx.core.content.edit
+import io.github.jsnjack.apps.core.ActivityEvent
 import io.github.jsnjack.apps.core.KnownApp
+import io.github.jsnjack.apps.core.withEvents
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
@@ -56,6 +58,22 @@ class Settings(context: Context) {
         prefs.edit { putString(KEY_LEARNED, json.encodeToString(apps.values.toList())) }
     }
 
+    /** What App Manager found and installed, newest first. */
+    fun events(): List<ActivityEvent> {
+        val text = prefs.getString(KEY_EVENTS, null) ?: return emptyList()
+        return try {
+            json.decodeFromString<List<ActivityEvent>>(text)
+        } catch (_: SerializationException) {
+            emptyList()
+        }
+    }
+
+    /** Adds [events] to the activity log, which keeps the newest ones. */
+    fun record(events: List<ActivityEvent>) {
+        if (events.isEmpty()) return
+        prefs.edit { putString(KEY_EVENTS, json.encodeToString(withEvents(events(), events))) }
+    }
+
     private companion object {
         const val FILE = "manager"
         const val KEY_RELEASE_BODY = "release_body"
@@ -64,6 +82,7 @@ class Settings(context: Context) {
         const val KEY_LAST_ERROR = "last_error"
         const val KEY_AUTO_INSTALL = "auto_install"
         const val KEY_LEARNED = "learned_apps"
+        const val KEY_EVENTS = "events"
         val json = Json { ignoreUnknownKeys = true }
     }
 }

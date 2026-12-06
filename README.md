@@ -17,11 +17,15 @@ opening the page.
    Android asks once to confirm; after that, App Manager updates the app
    without asking.
 
-The list shows every APK on the release with its installed and released
-versions. **Install** installs an app that is not on the device, **Update**
-installs a newer release, and **Open** starts an installed app. An APK that is
-not one of the known apps shows with a name made from its file name; App
-Manager learns its package when it installs it.
+The screen is a dashboard. A ring shows how many apps are current, have an
+update, or are not installed, and **Recent** lists what App Manager found,
+installed and updated, including what it installed in the background. Below
+or beside them, each APK on the release has a row with its installed and
+released versions, size and age. **Install** installs an app that is not on
+the device, **Update** installs a newer release, **Retry** repeats a failed
+install, and **Open** starts an installed app. An APK that is not one of the
+known apps shows with a name made from its file name; App Manager learns its
+package when it installs it.
 
 App Manager checks the release every 6 hours on Wi-Fi and when it is opened
 (at most every 15 minutes). With **Install updates automatically** on, the
@@ -50,6 +54,7 @@ make check        # build, JVM tests, Android lint, AGENTS.md size
 make install      # adb install -r bin/apps-manager.apk
 make logs         # adb logcat -s AppManager
 make release-apk  # bin/release/apps-manager.apk, minified and signed with the app key
+make icons        # the install page's icons as PNGs in res/drawable-nodpi (needs ImageMagick)
 ```
 
 The version comes from `monova` and the `M`/`m`/`p` commit prefixes, and is

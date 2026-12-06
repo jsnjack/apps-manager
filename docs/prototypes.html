@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App Manager: three looks</title>
+<link rel="stylesheet" href="bunk-present://assets/bunk-doc.css">
+<script src="bunk-present://assets/bunk-doc.js" defer></script>
+<style>
+/* Page chrome follows the panel theme; the mock screens below have the app's own colours. */
+.stage{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start;margin:14px 0}
+.frame{position:relative;overflow:hidden;border-radius:18px;border:6px solid #111;box-shadow:0 8px 30px rgb(0 0 0/.25);background:#000;flex:none}
+.frame.tablet{width:min(100%,760px);aspect-ratio:1280/800}
+.frame.phone{width:min(100%,250px);aspect-ratio:390/844;border-radius:28px}
+.screen{position:absolute;left:0;top:0;transform-origin:0 0}
+.tablet .screen{width:1280px;height:800px}
+.phone .screen{width:390px;height:844px}
+.toggle{display:inline-flex;gap:6px;margin:6px 0 0}
+.toggle button,.choices button{padding:6px 12px;border-radius:8px;border:1px solid var(--bunk-border);background:var(--bunk-code-bg);color:var(--bunk-fg);cursor:pointer;font:inherit}
+.toggle button[aria-pressed=true]{border-color:var(--bunk-accent);color:var(--bunk-accent)}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.choices button:first-child{border-color:var(--bunk-accent);color:var(--bunk-accent);font-weight:600}
+
+/* ---------- The app's palette (dark default, light on toggle) ---------- */
+.screen{--bg:#0d0f14;--surface:#171a21;--surface2:#20242d;--line:#2a2f3a;--fg:#f2f4f8;--muted:#9aa3b2;
+  --brand:#3b82f6;--brand2:#1d4ed8;--brand-soft:rgb(59 130 246/.16);--ok:#34d399;--ok-soft:rgb(52 211 153/.14);
+  --warn:#fbbf24;font:15px/1.4 "Samsung One","SamsungOne",Roboto,system-ui,sans-serif;color:var(--fg);background:var(--bg)}
+.light .screen{--bg:#f3f5f9;--surface:#ffffff;--surface2:#eef1f6;--line:#e2e6ee;--fg:#101521;--muted:#5d6676;
+  --brand-soft:rgb(37 99 235/.10);--ok:#059669;--ok-soft:rgb(5 150 105/.10)}
+.screen *{box-sizing:border-box}
+.sb{height:28px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:13px;color:var(--muted)}
+.ico{border-radius:24%;display:block;box-shadow:0 2px 6px rgb(0 0 0/.25)}
+.chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:99px;background:var(--surface2);color:var(--muted);font-size:12.5px;font-weight:600;white-space:nowrap}
+.chip.brand{background:var(--brand-soft);color:var(--brand)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 18px;border-radius:99px;font-weight:700;font-size:14px;background:var(--brand);color:#fff;white-space:nowrap}
+.btn.tonal{background:var(--surface2);color:var(--fg)}
+.btn.ghost{background:transparent;border:1.5px solid rgb(255 255 255/.5);color:#fff}
+.btn.white{background:#fff;color:var(--brand2)}
+.ring{position:relative}
+.ring svg.prog{position:absolute;inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px);transform:rotate(-90deg)}
+.ring .shade{position:absolute;inset:0;border-radius:24%;background:rgb(0 0 0/.45);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px}
+
+/* ---------- A: store shelves ---------- */
+.a .hero{margin:6px 20px 0;border-radius:28px;padding:26px 30px;color:#fff;position:relative;overflow:hidden;
+  background:radial-gradient(500px 260px at 85% 10%,rgb(255 255 255/.18),transparent 60%),linear-gradient(135deg,#3b82f6,#4338ca)}
+.a .hero h1{margin:0;font-size:34px;letter-spacing:-.02em}
+.a .hero p{margin:6px 0 18px;opacity:.85}
+.a .hero .acts{display:flex;gap:10px}
+.a .stack{position:absolute;right:30px;top:50%;transform:translateY(-50%);display:flex}
+.a .stack img{width:64px;height:64px;margin-left:-14px;border:3px solid rgb(255 255 255/.35)}
+.a h2{font-size:15px;color:var(--muted);margin:20px 26px 10px;font-weight:700;letter-spacing:.02em}
+.a .grid{display:grid;gap:12px;padding:0 20px}
+.a .card{background:var(--surface);border-radius:22px;padding:16px;display:flex;gap:14px;align-items:center}
+.a .card .t{flex:1;min-width:0}
+.a .card b{display:block;font-size:17px}
+.a .card .s{color:var(--muted);font-size:13px;margin:2px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a .card .chips{display:flex;gap:6px;flex-wrap:wrap}
+.a .upd{border:1.5px solid var(--brand)}
+
+/* ---------- B: home-screen tiles ---------- */
+.b .top{display:flex;align-items:center;gap:12px;padding:10px 28px 0}
+.b .top h1{margin:0;font-size:30px;flex:1}
+.b .pill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:99px;background:var(--surface);color:var(--muted);font-weight:600;font-size:13.5px}
+.b .pill i{width:9px;height:9px;border-radius:50%;background:var(--ok);display:inline-block}
+.b .tiles{display:grid;gap:26px 10px;padding:30px 28px}
+.b .tile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.b .tile .wrap{position:relative}
+.b .tile b{font-size:15px}
+.b .tile small{color:var(--muted);font-size:12.5px;margin-top:-6px}
+.b .badge{position:absolute;right:-8px;bottom:-8px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;border:3px solid var(--bg);color:#fff}
+.b .badge.up{background:var(--brand)}
+.b .badge.ok{background:var(--ok)}
+.b .badge.get{background:var(--surface2);color:var(--fg)}
+.b .off img{filter:grayscale(.85) brightness(.7)}
+.b .fab{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;height:56px;padding:0 26px;border-radius:99px;background:var(--brand);color:#fff;font-weight:800;font-size:16px;box-shadow:0 10px 30px rgb(37 99 235/.45)}
+.b .fab img{width:30px;height:30px;border-radius:24%;border:2px solid rgb(255 255 255/.6)}
+.b .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:28px 28px 0 0;padding:14px 22px 26px;box-shadow:0 -10px 30px rgb(0 0 0/.35)}
+.b .sheet .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 16px}
+.b .sheet .row{display:flex;gap:14px;align-items:center}
+.b .sheet p{color:var(--muted);margin:12px 0}
+.b .scrim{position:absolute;inset:0;background:rgb(0 0 0/.45)}
+
+/* ---------- C: dashboard ---------- */
+.c .wrapc{display:grid;gap:18px;padding:8px 22px}
+.c .panel{background:var(--surface);border-radius:26px;padding:22px}
+.c .donut{display:flex;align-items:center;gap:22px}
+.c .donut .big{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.c .legend{display:grid;gap:6px;margin-top:8px;color:var(--muted);font-size:13px}
+.c .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.c .feed{list-style:none;margin:14px 0 0;padding:0;position:relative}
+.c .feed:before{content:"";position:absolute;left:15px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.c .feed li{display:flex;gap:12px;align-items:center;margin:0 0 14px;position:relative}
+.c .feed li img{width:32px;height:32px;position:relative}
+.c .feed small{display:block;color:var(--muted);font-size:12px}
+.c .rowc{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:var(--surface);margin-bottom:10px}
+.c .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#6b7280;margin-right:8px;vertical-align:2px}
+.c .rowc.up .dot{background:var(--brand)}
+.c .rowc.ok .dot{background:var(--ok)}
+.c .rowc .t{flex:1;min-width:0}
+.c .rowc b{font-size:16px}
+.c .ver{font-family:ui-monospace,monospace;font-size:13px;color:var(--muted)}
+.c .ver em{font-style:normal;color:var(--brand);font-weight:700}
+.c h3{margin:0 0 4px;font-size:15px;color:var(--muted);font-weight:700}
+</style>
+</head>
+<body>
+<article id="bunk-doc">
+<h1 id="top">App Manager: three looks</h1>
+<p>The current screen is a plain list: same-looking rows across the whole tablet width, letter circles for apps that are not installed, and grey setup cards. All three looks below fix that with the same parts, arranged differently:</p>
+<ul>
+  <li>Your apps' <strong>own icons</strong>, bundled from their repositories, also for apps not on the device yet, and each app's one-line summary from the install page.</li>
+  <li>The <strong>brand blue</strong> of App Manager's icon and the install page, instead of wallpaper colours, in dark and light.</li>
+  <li><strong>Release age</strong> ("2 days ago") from the release, and download progress drawn around the app's icon.</li>
+  <li>On the tablet, a <strong>grid</strong> that uses the width; on the phone, one column.</li>
+</ul>
+<p>The mocks show the same moment: Weather Widget has an update, Wristnav is downloading, DeskLink and StreamBox are current, Wallet and Wahoo Share are not installed. The setup prompts (install permission, battery) would appear as one slim banner in each look.</p>
+<div class="toggle" role="group" aria-label="Theme of the mocks">
+  <button type="button" data-theme="dark" aria-pressed="true">Dark</button>
+  <button type="button" data-theme="light" aria-pressed="false">Light</button>
+</div>
+
+<div class="bunk-tabs">
+<section data-title="A. Store shelves">
+<h2 id="look-a">A. Store shelves</h2>
+<p>A blue banner says the state in one sentence and holds <em>Update all</em>. Below it, shelves: <strong>Updates</strong>, <strong>On this tablet</strong>, <strong>Get more</strong>. Closest to a small app store, and the most familiar.</p>
+<div class="stage">
+  <div class="frame tablet"><div class="screen a" id="a-tab"></div></div>
+  <div class="frame phone"><div class="screen a" id="a-phone"></div></div>
+</div>
+</section>
+
+<section data-title="B. Home-screen tiles">
+<h2 id="look-b">B. Home-screen tiles</h2>
+<p>Your apps as large icons, like a launcher page. A badge on each icon says its state: blue arrow for an update, green tick for current, grey plus for not installed (icon dimmed). A floating <em>Update all</em> button appears only when there is something to update; tapping an icon opens a sheet with its summary and action (shown on the phone). The most playful, with the least text.</p>
+<div class="stage">
+  <div class="frame tablet"><div class="screen b" id="b-tab"></div></div>
+  <div class="frame phone"><div class="screen b" id="b-phone"></div></div>
+</div>
+</section>
+
+<section data-title="C. Dashboard">
+<h2 id="look-c">C. Dashboard</h2>
+<p>A ring shows how many apps are current, and a timeline lists what App Manager did ("StreamBox installed, 23:33"), so background updates become visible. Each row has a dot in the ring's colours for its state, and the version jump. The most informative, and the only one with a history.</p>
+<div class="stage">
+  <div class="frame tablet"><div class="screen c" id="c-tab"></div></div>
+  <div class="frame phone"><div class="screen c" id="c-phone"></div></div>
+</div>
+</section>
+</div>
+
+<h2 id="decide">Decide</h2>
+<p>Pick one, or name parts to combine (for example, A's banner with C's timeline).</p>
+<div class="choices">
+  <button data-bunk-reply="Go with look A, store shelves">A: store shelves</button>
+  <button data-bunk-reply="Go with look B, home-screen tiles">B: home-screen tiles</button>
+  <button data-bunk-reply="Go with look C, dashboard">C: dashboard</button>
+</div>
+</article>
+
+<script>
+const I = {"desklink": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDggMTA4IiB3aWR0aD0iOTYiIGhlaWdodD0iOTYiPjxnIHRyYW5zZm9ybT0ic2NhbGUoMS4wIDEuMCkiPjxwYXRoIGQ9Ik0wLDBoMTA4djEwOGgtMTA4eiIgZmlsbD0iIzFFM0E1RiIvPjxwYXRoIGQ9Ik0yNiwzNGg1NmE0LDQgMCAwIDEgNCw0djI4YTQsNCAwIDAgMSAtNCw0aC01NmE0LDQgMCAwIDEgLTQsLTR2LTI4YTQsNCAwIDAgMSA0LC00eiIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIGQ9Ik0yOCw0MGg1MnYyNGgtNTJ6IiBmaWxsPSIjMUUzQTVGIi8+PHBhdGggZD0iTTQ0LDc0aDIwdjRoLTIweiIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIGQ9Ik0zNCw0NmwxMCw2bC0xMCw2eiIgZmlsbD0iIzRGQzNGNyIvPjwvZz48L3N2Zz4K", "streambox": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE4IDE4IDcyIDcyIiB3aWR0aD0iOTYiIGhlaWdodD0iOTYiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic3RyZWFtYm94X2cxIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjU0IiB5MT0iMCIgeDI9IjU0IiB5Mj0iMTA4Ij48c3RvcCBvZmZzZXQ9IjAuMCIgc3RvcC1jb2xvcj0iIzNEOEJGMiIgc3RvcC1vcGFjaXR5PSIxLjAwMCIvPjxzdG9wIG9mZnNldD0iMS4wIiBzdG9wLWNvbG9yPSIjMTc0N0E2IiBzdG9wLW9wYWNpdHk9IjEuMDAwIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PGcgdHJhbnNmb3JtPSJzY2FsZSgxLjAgMS4wKSI+PHBhdGggZD0iTTAsMGgxMDh2MTA4aC0xMDh6IiBmaWxsPSJ1cmwoI3N0cmVhbWJveF9nMSkiLz48L2c+PGcgdHJhbnNmb3JtPSJzY2FsZSgxLjAgMS4wKSI+PHBhdGggZD0iTTM1LDM2aDM4YTUsNSAwIDAgMSA1LDV2MjJhNSw1IDAgMCAxIC01LDVoLTM4YTUsNSAwIDAgMSAtNSwtNXYtMjJhNSw1IDAgMCAxIDUsLTV6IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik00NSw3NmgxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik00OSw0NC41TDYyLDUyTDQ5LDU5LjV6IiBmaWxsPSIjRkZGRkZGIi8+PC9nPjwvc3ZnPgo=", "wahoo-share": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE4IDE4IDcyIDcyIiB3aWR0aD0iOTYiIGhlaWdodD0iOTYiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0id2Fob29zaGFyZV9nMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSIxOCIgeTE9IjE4IiB4Mj0iOTAiIHkyPSI5MCI+PHN0b3Agb2Zmc2V0PSIwLjAiIHN0b3AtY29sb3I9IiMzRDhCRkYiIHN0b3Atb3BhY2l0eT0iMS4wMDAiLz48c3RvcCBvZmZzZXQ9IjEuMCIgc3RvcC1jb2xvcj0iIzE4NDZENiIgc3RvcC1vcGFjaXR5PSIxLjAwMCIvPjwvbGluZWFyR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJ3YWhvb3NoYXJlX2cyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY3g9IjM5LjYiIGN5PSIyOC44IiByPSI1NCI+PHN0b3Agb2Zmc2V0PSIwLjAiIHN0b3AtY29sb3I9IiNGRkZGRkYiIHN0b3Atb3BhY2l0eT0iMC4zNDkiLz48c3RvcCBvZmZzZXQ9IjEuMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIgc3RvcC1vcGFjaXR5PSIwLjAwMCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxnIHRyYW5zZm9ybT0ic2NhbGUoMS4wIDEuMCkiPjxwYXRoIGQ9Ik0wLDBoMTA4djEwOGgtMTA4eiIgZmlsbD0idXJsKCN3YWhvb3NoYXJlX2cxKSIvPjxwYXRoIGQ9Ik0wLDBoMTA4djEwOGgtMTA4eiIgZmlsbD0idXJsKCN3YWhvb3NoYXJlX2cyKSIvPjwvZz48ZyB0cmFuc2Zvcm09InNjYWxlKDEuMCAxLjApIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMCAyMCkgdHJhbnNsYXRlKDAuMCAwLjApIHNjYWxlKDAuNjggMC42OCkgdHJhbnNsYXRlKC0wLjAgLTAuMCkiPjxwYXRoIGQ9Ik0yNiw3NkMyNiw1OCA0OCw2NiA1Miw1MkM1NSw0MiA2NCw0NiA2NiwzOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1vcGFjaXR5PSIwLjM4MCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTIwLDc2YTYsNiAwLDEgMCwxMiAwYTYsNiAwLDEgMCwtMTIgMHoiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCBkPSJNNjYsNjQuNUM1OC44NSw1MSA1Myw0MS42NSA1MywzNC41QTEzLDEzIDAsMSAxLDc5IDM0LjVDNzksNDEuNjUgNzMuMTUsNTEgNjYsNjQuNXoiIGZpbGw9IiMwMDAwMDAiIGZpbGwtb3BhY2l0eT0iMC4xODAiLz48cGF0aCBkPSJNNjYsNjJDNTguODUsNDguNSA1MywzOS4xNSA1MywzMkExMywxMyAwLDEgMSw3OSAzMkM3OSwzOS4xNSA3My4xNSw0OC41IDY2LDYyeiIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIGQ9Ik02MSwzMmE1LDUgMCwxIDAsMTAgMGE1LDUgMCwxIDAsLTEwIDB6IiBmaWxsPSIjMkE2MkYwIi8+PC9nPjwvZz48L3N2Zz4K", "wallet": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE4IDE4IDcyIDcyIiB3aWR0aD0iOTYiIGhlaWdodD0iOTYiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0id2FsbGV0X2cxIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjU0IiB5MT0iMCIgeDI9IjU0IiB5Mj0iMTA4Ij48c3RvcCBvZmZzZXQ9IjAuMCIgc3RvcC1jb2xvcj0iIzJCRDlCQyIgc3RvcC1vcGFjaXR5PSIxLjAwMCIvPjxzdG9wIG9mZnNldD0iMS4wIiBzdG9wLWNvbG9yPSIjMDc3QTY5IiBzdG9wLW9wYWNpdHk9IjEuMDAwIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PGcgdHJhbnNmb3JtPSJzY2FsZSgxLjAgMS4wKSI+PHBhdGggZD0iTTAsMGgxMDh2MTA4aC0xMDh6IiBmaWxsPSJ1cmwoI3dhbGxldF9nMSkiLz48L2c+PGcgdHJhbnNmb3JtPSJzY2FsZSgxLjAgMS4wKSI+PHBhdGggZD0iTTMxLjc1LDI5aDE5LjVhMi43NSwyLjc1IDAgMCAxIDAsNS41aC0xOS41YTIuNzUsMi43NSAwIDAgMSAwLC01LjV6IiBmaWxsPSIjRkZGRkZGIi8+PHBhdGggZD0iTTMxLDM4LjVoMTFhMiwyIDAgMCAxIDAsNGgtMTFhMiwyIDAgMCAxIDAsLTR6IiBmaWxsPSIjRkZGRkZGIiBmaWxsLW9wYWNpdHk9IjAuNzAwIi8+PHBhdGggZD0iTTQ1LDUxTDU3LDk0TDY5LDY2TDgxLDk0TDkzLDUxIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iMTEiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiIHN0cm9rZS1taXRlcmxpbWl0PSIxMiIvPjwvZz48L3N2Zz4K", "weather-widget": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDggMTA4IiB3aWR0aD0iOTYiIGhlaWdodD0iOTYiPjxnIHRyYW5zZm9ybT0ic2NhbGUoMS4wIDEuMCkiPjxwYXRoIGQ9Ik0wLDBoMTA4djEwOEgweiIgZmlsbD0iIzBBMEEwQSIvPjxwYXRoIGQ9Ik01NCwyOGMtOSwwIC0xNiw3IC0xNiwxNiAwLDAuNSAwLDEgMC4xLDEuNUMzMi41LDQ2LjQgMjgsNTEuMiAyOCw1N2MwLDYuNiA1LjQsMTIgMTIsMTJoMzJjNi42LDAgMTIsLTUuNCAxMiwtMTIgMCwtNi40IC01LjEsLTExLjYgLTExLjQsLTEyQzcyLjQsMzguMSA2NC4xLDI4IDU0LDI4eiIgZmlsbD0iIzYwQTVGQSIvPjxwYXRoIGQ9Ik00MCw3OGw0LC0yIDQsMyA0LC0xIDQsNCA0LC0yIDQsLTEgNCwyIDQsMSA0LC0zIDQsMSIgZmlsbD0iIzFENEVEOCIgc3Ryb2tlPSIjNjBBNUZBIiBzdHJva2Utd2lkdGg9IjIiLz48L2c+PC9zdmc+Cg==", "wristnav": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE4IDE4IDcyIDcyIiB3aWR0aD0iOTYiIGhlaWdodD0iOTYiPjxnIHRyYW5zZm9ybT0ic2NhbGUoMS4wIDEuMCkiPjxwYXRoIGQ9Ik0wLDBoMTA4djEwOGgtMTA4eiIgZmlsbD0iIzAwQUE1NSIvPjwvZz48ZyB0cmFuc2Zvcm09InNjYWxlKDEuMCAxLjApIj48cGF0aCBkPSJNNTQsMjcgTDY4LDYxIEw1NCw1NCBMNDAsNjEgWiIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIGQ9Ik01NCw2NyBtLTMuNSwwIGEzLjUsMy41IDAgMSwwIDcsMCBhMy41LDMuNSAwIDEsMCAtNywwIE01NCw3OCBtLTMsMCBhMywzIDAgMSwwIDYsMCBhMywzIDAgMSwwIC02LDAiIGZpbGw9IiNGRkZGRkYiLz48L2c+PC9zdmc+Cg==", "apps-manager": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE4IDE4IDcyIDcyIiB3aWR0aD0iOTYiIGhlaWdodD0iOTYiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYXBwc21hbmFnZXJfZzEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4MT0iNTQiIHkxPSIwIiB4Mj0iNTQiIHkyPSIxMDgiPjxzdG9wIG9mZnNldD0iMC4wIiBzdG9wLWNvbG9yPSIjM0I4MkY2IiBzdG9wLW9wYWNpdHk9IjEuMDAwIi8+PHN0b3Agb2Zmc2V0PSIxLjAiIHN0b3AtY29sb3I9IiMxRDRFRDgiIHN0b3Atb3BhY2l0eT0iMS4wMDAiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48ZyB0cmFuc2Zvcm09InNjYWxlKDEuMCAxLjApIj48cGF0aCBkPSJNMCwwaDEwOHYxMDhoLTEwOHoiIGZpbGw9InVybCgjYXBwc21hbmFnZXJfZzEpIi8+PC9nPjxnIHRyYW5zZm9ybT0ic2NhbGUoMS4wIDEuMCkiPjxwYXRoIGQ9Ik0zMSwzNWE0LDQgMCAwIDEgNCwtNGgxMmE0LDQgMCAwIDEgNCw0djEyYTQsNCAwIDAgMSAtNCw0aC0xMmE0LDQgMCAwIDEgLTQsLTR6TTU3LDM1YTQsNCAwIDAgMSA0LC00aDEyYTQsNCAwIDAgMSA0LDR2MTJhNCw0IDAgMCAxIC00LDRoLTEyYTQsNCAwIDAgMSAtNCwtNHpNMzEsNjFhNCw0IDAgMCAxIDQsLTRoMTJhNCw0IDAgMCAxIDQsNHYxMmE0LDQgMCAwIDEgLTQsNGgtMTJhNCw0IDAgMCAxIC00LC00eiIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIGQ9Ik02Nyw1Ny41djE3TTU5LjUsNjcuNWw3LjUsNy41bDcuNSwtNy41IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPjwvc3ZnPgo="};
+const APPS = [
+  {k:"weather-widget", n:"Weather Widget", s:"Rain and weather forecasts on your home screen.", st:"up", from:"0.55.0", v:"0.59.8", size:"3.7 MB", age:"2 days ago"},
+  {k:"wristnav", n:"Wristnav", s:"Walking directions on a Garmin Forerunner 255.", st:"dl", v:"0.2.0", size:"17 MB", age:"today", pct:64},
+  {k:"desklink", n:"DeskLink", s:"Your GNOME desktop on the tablet, with keyboard, trackpad and S-Pen.", st:"ok", v:"0.84.1", age:"6 days ago"},
+  {k:"streambox", n:"StreamBox", s:"Your home StreamBox videos on the TVs at another place.", st:"ok", v:"0.40.0", age:"yesterday"},
+  {k:"apps-manager", n:"App Manager", s:"Installs these apps and keeps them up to date.", st:"ok", v:"0.1.0", age:"today"},
+  {k:"wallet", n:"Wallet", s:"Loyalty cards, vouchers, tickets and boarding passes, one tap away.", st:"get", v:"0.24.0", size:"12 MB", age:"today"},
+  {k:"wahoo-share", n:"Wahoo Share", s:"Send locations and cycling routes to your Wahoo ELEMNT.", st:"get", v:"0.3.1", size:"4.8 MB", age:"2 months ago"},
+];
+const by = st => APPS.filter(a => a.st === st);
+const img = (a, size) => `<img class="ico" src="${I[a.k]}" width="${size}" height="${size}" alt="">`;
+function ringed(a, size) {
+  const r = 48, c = 2 * Math.PI * r;
+  return `<div class="ring" style="width:${size}px;height:${size}px">${img(a, size)}<div class="shade">${a.pct}%</div>
+    <svg class="prog" viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="rgb(255 255 255/.15)" stroke-width="3"/>
+    <circle cx="50" cy="50" r="${r}" fill="none" stroke="#3b82f6" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c * a.pct / 100} ${c}"/></svg></div>`;
+}
+const sb = `<div class="sb"><span>23:34</span><span>80%</span></div>`;
+
+// ---------- A ----------
+function aCard(a, wide) {
+  const pic = a.st === "dl" ? ringed(a, 60) : img(a, 60);
+  const chips = {
+    up: `<span class="chip brand">${a.from} → ${a.v}</span><span class="chip">${a.size}</span><span class="chip">${a.age}</span>`,
+    dl: `<span class="chip brand">Downloading</span><span class="chip">${a.size}</span>`,
+    ok: `<span class="chip ok">✓ ${a.v}</span><span class="chip">${a.age}</span>`,
+    get: `<span class="chip">${a.v}</span><span class="chip">${a.size}</span>`,
+  }[a.st];
+  const btn = {up: `<span class="btn">Update</span>`, dl: ``, ok: `<span class="btn tonal">Open</span>`, get: `<span class="btn">Install</span>`}[a.st];
+  return `<div class="card ${a.st === "up" ? "upd" : ""}">${pic}<div class="t"><b>${a.n}</b>${wide || a.st === "get" ? `<div class="s">${a.s}</div>` : `<div class="s"></div>`}<div class="chips">${chips}</div></div>${btn}</div>`;
+}
+function lookA(phone) {
+  const cols = phone ? 1 : 2;
+  const shelf = (title, list) => `<h2>${title}</h2><div class="grid" style="grid-template-columns:repeat(${cols},1fr)">${list.map(a => aCard(a, !phone)).join("")}</div>`;
+  return sb + `<div class="hero"${phone ? ' style="padding:22px"' : ""}>
+      <h1${phone ? ' style="font-size:26px"' : ""}>1 update ready</h1><p>Checked 2 minutes ago · next check in 6 hours</p>
+      <div class="acts"><span class="btn white">Update all</span><span class="btn ghost">Check now</span></div>
+      ${phone ? "" : `<div class="stack">${APPS.slice(0, 5).map(a => img(a, 64)).join("")}</div>`}</div>`
+    + shelf("UPDATES", [...by("up"), ...by("dl")])
+    + shelf(phone ? "ON THIS PHONE" : "ON THIS TABLET", by("ok"))
+    + shelf("GET MORE", by("get"));
+}
+
+// ---------- B ----------
+function bTile(a, size) {
+  const badge = {up: `<span class="badge up">↓</span>`, ok: `<span class="badge ok">✓</span>`, get: `<span class="badge get">+</span>`, dl: ``}[a.st];
+  const pic = a.st === "dl" ? ringed(a, size) : img(a, size);
+  const sub = {up: `${a.from} → ${a.v}`, ok: a.v, get: "Not installed", dl: "Downloading"}[a.st];
+  return `<div class="tile ${a.st === "get" ? "off" : ""}"><div class="wrap">${pic}${badge}</div><b>${a.n}</b><small>${sub}</small></div>`;
+}
+function lookB(phone) {
+  const cols = phone ? 3 : 5, size = phone ? 76 : 104;
+  let html = sb + `<div class="top"${phone ? ' style="padding:10px 20px 0"' : ""}><h1${phone ? ' style="font-size:24px"' : ""}>Apps</h1><span class="pill"><i></i>${phone ? "2 min ago" : "Checked 2 minutes ago"}</span></div>
+    <div class="tiles" style="grid-template-columns:repeat(${cols},1fr)${phone ? ";padding:26px 14px;gap:22px 6px" : ""}">${APPS.map(a => bTile(a, size)).join("")}</div>`;
+  if (phone) {
+    const w = APPS[0];
+    html += `<div class="scrim"></div><div class="sheet"><div class="grab"></div><div class="row">${img(w, 64)}<div><b style="font-size:19px">${w.n}</b><div style="color:var(--muted);font-size:13px">${w.from} → ${w.v} · ${w.size} · ${w.age}</div></div></div>
+      <p>${w.s}</p><span class="btn" style="width:100%;height:46px">Update</span></div>`;
+  } else {
+    html += `<div class="fab">${img(APPS[0], 30)}Update all · 1</div>`;
+  }
+  return html;
+}
+
+// ---------- C ----------
+function donut(size) {
+  const parts = [["#34d399", 3], ["#3b82f6", 2], ["#6b7280", 2]], total = 7, r = 40, c = 2 * Math.PI * r;
+  let off = 0, arcs = "";
+  for (const [col, n] of parts) {
+    const len = c * n / total;
+    arcs += `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${col}" stroke-width="12" stroke-dasharray="${len - 2} ${c}" stroke-dashoffset="${-off}"/>`;
+    off += len;
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="transform:rotate(-90deg)">${arcs}</svg>`;
+}
+function cRow(a) {
+  const pic = a.st === "dl" ? ringed(a, 48) : img(a, 48);
+  const ver = {up: `${a.from} <em>→ ${a.v}</em> · ${a.size} · ${a.age}`, dl: `<em>${a.v}</em> · downloading ${a.pct}%`, ok: `${a.v} · current · ${a.age}`, get: `${a.v} · ${a.size} · not installed`}[a.st];
+  const btn = {up: `<span class="btn">Update</span>`, dl: ``, ok: `<span class="btn tonal">Open</span>`, get: `<span class="btn tonal">Install</span>`}[a.st];
+  return `<div class="rowc ${a.st === "up" || a.st === "dl" ? "up" : a.st}">${pic}<div class="t"><b><i class="dot"></i>${a.n}</b><div class="ver">${ver}</div></div>${btn}</div>`;
+}
+function lookC(phone) {
+  const summary = `<div class="panel"><div class="donut">${donut(phone ? 92 : 120)}<div><div class="big">3 of 7 current</div>
+      <div class="legend"><span><i style="background:#34d399"></i>3 up to date</span><span><i style="background:#3b82f6"></i>2 updating</span><span><i style="background:#6b7280"></i>2 not installed</span></div></div></div>
+      ${phone ? "" : `<h3 style="margin-top:22px">Recent</h3><ul class="feed">
+        <li>${img(APPS[0], 32)}<div>Found Weather Widget 0.59.8<small>Today, 23:32</small></div></li>
+        <li>${img(APPS[3], 32)}<div>StreamBox installed<small>Today, 23:33</small></div></li>
+        <li>${img(APPS[4], 32)}<div>Checked the release: 6 apps<small>Today, 23:32</small></div></li>
+        <li>${img(APPS[2], 32)}<div>DeskLink updated to 0.84.1<small>30 Nov</small></div></li></ul>`}</div>`;
+  const list = `<div>${APPS.map(cRow).join("")}</div>`;
+  return sb + `<div style="display:flex;align-items:center;padding:6px 26px 4px"><h1 style="margin:0;font-size:${phone ? 24 : 30}px;flex:1">App Manager</h1><span class="btn">Update all</span></div>
+    <div class="wrapc" style="grid-template-columns:${phone ? "1fr" : "400px 1fr"}">${summary}${list}</div>`;
+}
+
+const LOOKS = {"a-tab": () => lookA(false), "a-phone": () => lookA(true), "b-tab": () => lookB(false), "b-phone": () => lookB(true), "c-tab": () => lookC(false), "c-phone": () => lookC(true)};
+for (const [id, f] of Object.entries(LOOKS)) document.getElementById(id).innerHTML = f();
+
+function fit() {
+  for (const s of document.querySelectorAll(".screen")) {
+    const frame = s.parentElement, w = frame.classList.contains("phone") ? 390 : 1280;
+    s.style.transform = `scale(${frame.clientWidth / w})`;
+  }
+}
+new ResizeObserver(fit).observe(document.body);
+document.addEventListener("click", e => { if (e.target.closest(".bunk-tabs")) requestAnimationFrame(fit); });
+fit();
+for (const b of document.querySelectorAll(".toggle button")) {
+  b.addEventListener("click", () => {
+    for (const o of document.querySelectorAll(".toggle button")) o.setAttribute("aria-pressed", String(o === b));
+    for (const f of document.querySelectorAll(".frame")) f.classList.toggle("light", b.dataset.theme === "light");
+  });
+}
+</script>
+</body>
+</html>

@@ -6,13 +6,16 @@ import android.content.pm.PackageManager
 import android.util.Log
 import io.github.jsnjack.apps.LOG_TAG
 import io.github.jsnjack.apps.Notifier
+import io.github.jsnjack.apps.core.ActivityEvent
 import io.github.jsnjack.apps.core.AppEntry
 import io.github.jsnjack.apps.core.AppState
+import io.github.jsnjack.apps.core.Available
 import io.github.jsnjack.apps.core.KnownApp
 import io.github.jsnjack.apps.core.MAX_APK_BYTES
 import io.github.jsnjack.apps.core.ReleaseFormatException
 import io.github.jsnjack.apps.core.Version
 import io.github.jsnjack.apps.core.entriesFor
+import io.github.jsnjack.apps.core.newlyFound
 import io.github.jsnjack.apps.core.parseRelease
 import io.github.jsnjack.apps.core.stateOf
 import io.github.jsnjack.apps.install.ApkInstaller
@@ -68,6 +71,7 @@ class Updater(
     private val rowsFlow = MutableStateFlow<List<AppRow>>(emptyList())
     private val statusFlow = MutableStateFlow(CheckStatus())
     private val progressFlow = MutableStateFlow<Map<String, InstallProgress>>(emptyMap())
+    private val eventsFlow = MutableStateFlow<List<ActivityEvent>>(emptyList())
     private val confirmationFlow = MutableSharedFlow<Intent>(extraBufferCapacity = CONFIRMATION_BUFFER)
     private val checkLock = Mutex()
     private val installLock = Mutex()
@@ -80,6 +84,9 @@ class Updater(
 
     /** Installs in progress or failed, by file name. */
     val progress: StateFlow<Map<String, InstallProgress>> = progressFlow.asStateFlow()
+
+    /** What App Manager found and installed, newest first. */
+    val events: StateFlow<List<ActivityEvent>> = eventsFlow.asStateFlow()
 
     /** Confirmation screens to show; while the screen collects these, results need no notification. */
     val confirmations: SharedFlow<Intent> = confirmationFlow
@@ -101,6 +108,7 @@ class Updater(
             AppRow(entry, installed, stateOf(entry.asset.version, installed))
         }
         statusFlow.update { it.copy(lastCheckMillis = settings.lastCheckMillis, error = settings.lastError) }
+        eventsFlow.value = settings.events()
     }
 
     /** Reads the release from GitHub; false when that failed, with the reason in [status]. */
@@ -124,6 +132,7 @@ class Updater(
         } finally {
             statusFlow.update { it.copy(checking = false) }
             refresh()
+            recordFoundUpdates()
         }
     }
 
@@ -189,8 +198,11 @@ class Updater(
     fun onInstalled(file: String) {
         Log.i(LOG_TAG, "installed $file")
         setProgress(file, null)
+        val wasInstalled = rows.value.firstOrNull { it.entry.asset.name == file }?.installedVersion != null
         refresh()
         val row = rows.value.firstOrNull { it.entry.asset.name == file }
+        val kind = if (wasInstalled) ActivityEvent.Kind.UPDATED else ActivityEvent.Kind.INSTALLED
+        record(ActivityEvent(System.currentTimeMillis(), kind, file, nameOf(file), row?.installedVersion, background = !screenOpen))
         if (screenOpen) notifier.cancel(file) else notifier.installed(file, nameOf(file), row?.installedVersion)
     }
 
@@ -205,8 +217,25 @@ class Updater(
         Log.w(LOG_TAG, "install of $file failed: $message")
         setProgress(file, InstallProgress.Failed(message))
         refresh()
+        val version = rows.value.firstOrNull { it.entry.asset.name == file }?.entry?.asset?.label
+        record(ActivityEvent(System.currentTimeMillis(), ActivityEvent.Kind.FAILED, file, nameOf(file), version, message, !screenOpen))
         if (!screenOpen) notifier.failed(file, nameOf(file), message)
     }
+
+    private fun recordFoundUpdates() {
+        val updates = rows.value.mapNotNull { row ->
+            val version = row.entry.asset.version
+            if (row.state == AppState.UPDATE_AVAILABLE && version != null) Available(row.entry.asset.name, row.entry.name, version) else null
+        }
+        record(newlyFound(updates, settings.events(), System.currentTimeMillis()))
+    }
+
+    private fun record(events: List<ActivityEvent>) {
+        settings.record(events)
+        eventsFlow.value = settings.events()
+    }
+
+    private fun record(event: ActivityEvent) = record(listOf(event))
 
     private fun checkFailed(e: Exception): Boolean {
         val message = e.message ?: e.javaClass.simpleName

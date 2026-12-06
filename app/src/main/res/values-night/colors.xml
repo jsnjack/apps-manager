@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="am_bg">#FF0D0F14</color>
+    <color name="am_surface">#FF171A21</color>
+    <color name="am_surface2">#FF20242D</color>
+    <color name="am_line">#FF2A2F3A</color>
+    <color name="am_fg">#FFF2F4F8</color>
+    <color name="am_muted">#FF9AA3B2</color>
+    <color name="am_brand">#FF3B82F6</color>
+    <color name="am_ok">#FF34D399</color>
+    <color name="am_missing">#FF6B7280</color>
+</resources>
