@@ -51,13 +51,22 @@ the last check is more than a day old it says so and opens the app's settings.
    deleted once the session holds the bytes.
 
 The session sets `USER_ACTION_NOT_REQUIRED`. Android then installs without a
-prompt when App Manager is the installer of record of the installed version,
-or is updating itself, and the app targets a recent enough SDK. Otherwise the
-result is `STATUS_PENDING_USER_ACTION` with a confirmation screen:
-`InstallResultReceiver` passes it to the updater, which shows it at once
-while the screen is open and otherwise posts a notification that opens it.
-So each app installed by the browser asks once; after that App Manager is
-its installer of record.
+prompt only when all of these hold:
+
+- App Manager is the installer of record of the installed version, or is
+  updating itself.
+- App Manager declares `UPDATE_PACKAGES_WITHOUT_USER_ACTION` (a normal
+  permission, granted at install). Without it Android ignores the setting.
+  The running App Manager must hold it, so 0.2.1, the first version that
+  declares it, is expected to ask once more when it replaces 0.2.0.
+- The app targets API 34 or higher on Android 16, and 35 or higher on
+  Android 17; Android raises this every year. DeskLink targets 35.
+
+Otherwise the result is `STATUS_PENDING_USER_ACTION` with a confirmation
+screen: `InstallResultReceiver` passes it to the updater, which shows it at
+once while the screen is open and otherwise posts a notification that opens
+it. So each app installed by the browser asks once; after that App Manager is
+its installer of record. `ManifestTest` fails if the permission is removed.
 
 The session also sets `PACKAGE_SOURCE_STORE`. Android 13 and later lock
 "restricted settings", such as DeskLink's accessibility service, for apps
@@ -94,9 +103,14 @@ dashboard (docs/screen.md) replaced:
   landscape it shows two columns, the ring (3 of 6 current), the latest check
   under Recent, the battery banner, and the rows with bundled icons, status
   dots and version lines.
+- The self-update from the install page, 0.1.0 → 0.2.0, with **Update** on
+  App Manager's own row: the APK reached the installer and App Manager came
+  back on its screen as 0.2.0, its own installer of record. Android asked
+  first (its confirmation, then Play Protect), because App Manager did not
+  declare `UPDATE_PACKAGES_WITHOUT_USER_ACTION`; 0.2.1 adds it.
 
-Not yet tested: an update without a prompt (it needs a new release of an app
-that App Manager installed), the self-update, the battery exemption card,
+Not yet tested: an update without a prompt (from 0.2.1 on, with a new release
+of an app that App Manager installed), the battery exemption card,
 background checks after the first, the dashboard in portrait and on a phone,
 Retry, and the Galaxy A56. The first test found the first background check
 installing updates right when the app was first opened; the check now starts

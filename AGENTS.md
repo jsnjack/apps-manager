@@ -90,7 +90,9 @@ logcat tag is `AppManager` (`LOG_TAG`).
 ## Gotchas
 
 - An install needs the user's confirmation once per app that another
-  installer (the browser) put on the device; after that, updates are silent.
+  installer (the browser) put on the device; after that, updates are silent
+  only while the manifest declares `UPDATE_PACKAGES_WITHOUT_USER_ACTION`
+  (`ManifestTest`) and the app targets a recent SDK (docs/updating.md).
 - Installing the manager itself kills its process: "Update all" does it last.
 - `Updater.install` deletes the APK as soon as the session holds it; the
   result arrives later through `InstallResultReceiver`.

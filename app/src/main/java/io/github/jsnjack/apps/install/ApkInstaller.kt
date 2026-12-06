@@ -44,7 +44,8 @@ class ApkInstaller(private val context: Context) {
             setAppPackageName(packageName)
             setSize(apk.length())
             setInstallReason(PackageManager.INSTALL_REASON_USER)
-            // No prompt when the manager installed the current version itself (Android 12 and later).
+            // No prompt when the manager installed the current version or updates itself, holds
+            // UPDATE_PACKAGES_WITHOUT_USER_ACTION and the app targets a recent SDK (docs/updating.md).
             setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
             // Android locks restricted settings, such as DeskLink's accessibility
             // service, for apps from downloaded or local files, not from a store.
