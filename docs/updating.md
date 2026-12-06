@@ -77,8 +77,21 @@ not known yet. `adb install` stays exempt.
 
 ## Tested
 
-Built and tested on the JVM (`make check`) and built as a signed release
-APK. Not yet run on a device: the first install, the once-per-app
-confirmation, background updates without a prompt, the self-update and
-DeskLink's restricted settings after an install by App Manager still need a
-check on the Galaxy A56 (One UI 9, Android 17) and the Galaxy Tab S9.
+`make check` (JVM tests, lint) and the signed release APK, and on a Galaxy
+Tab S9 (SM-X710, One UI 8.5, Android 16) on 2026-12-06 with the 0.1.0
+release build installed over adb:
+
+- The release listing, the list with installed versions and icons, and the
+  setup cards.
+- Updating Weather Widget 0.55.0 → 0.59.8, which the browser had installed:
+  Android first asked to allow App Manager to install apps, then Play
+  Protect showed its scan and Install, and the update installed. App Manager
+  became its installer of record, with package source "store"
+  (`packageSource=2` in `dumpsys package`).
+- Installing StreamBox 0.40.0 the same way.
+
+Not yet tested: an update without a prompt (it needs a new release of an app
+that App Manager installed), the self-update, the battery exemption card,
+background checks after the first, and the Galaxy A56. The first test found
+the first background check installing updates right when the app was first
+opened; the check now starts 6 hours after scheduling.

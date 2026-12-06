@@ -35,6 +35,9 @@ class CheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         /** Schedules the periodic check on an unmetered network, keeping an existing schedule. */
         fun schedule(context: Context) {
             val request = PeriodicWorkRequestBuilder<CheckWorker>(INTERVAL_HOURS, TimeUnit.HOURS)
+                // The screen checks when it opens; without the delay the first background run
+                // installed updates the moment the app was first opened, before its setup.
+                .setInitialDelay(INTERVAL_HOURS, TimeUnit.HOURS)
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build())
                 .build()
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, request)
