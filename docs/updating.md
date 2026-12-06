@@ -1,0 +1,84 @@
+# How App Manager checks and installs
+
+## Checking
+
+`Updater.check` asks GitHub's API for the `apps` release of
+`jsnjack/android-apps` without a token. It sends the ETag of the last
+listing, so an unchanged release answers 304, which does not count against
+the limit of 60 requests an hour per IP address. The listing is stored in
+SharedPreferences and the screen is built from it, so the list shows without
+the network.
+
+`parseRelease` keeps only assets whose name ends in `.apk` and uses letters,
+digits, `.`, `_` and `-`, whose download link is exactly the apps release's
+link for that name, and whose size is between 1 byte and 200 MB. A listing
+that does not parse is an error and leaves the stored one in place.
+
+Each asset's label is its version (`make publish-apk` sets it from monova).
+`stateOf` compares it with the installed `versionName`: older is an update,
+equal is up to date, newer (a local build) is left alone, and an unreadable
+version on either side offers nothing.
+
+Which package an asset installs comes from `BUILT_IN_APPS` in
+`core/Catalog.kt`. A file that is not listed shows with a name made from the
+file name and no package, so it always offers **Install**; installing it
+stores its package and label (`Settings.learn`). The manifest's `<queries>`
+names the built-in packages and every app with a launcher activity; an app
+learned at install time without a launcher activity always shows as not
+installed.
+
+## Background checks
+
+`CheckWorker` runs every 6 hours on an unmetered network (WorkManager,
+scheduled with `KEEP` at every app start). With automatic installs on, it
+installs every update; otherwise it posts one notification. A failed check
+waits for the next period.
+
+One UI holds back WorkManager for apps under battery optimisation and for
+apps it puts to sleep. The screen asks for the battery exemption, and when
+the last check is more than a day old it says so and opens the app's settings.
+
+## Installing
+
+`Updater.install` runs one install at a time:
+
+1. Download the APK into `cacheDir/apks/`, through a `.part` file, refusing
+   more than 200 MB.
+2. Read it with `getPackageArchiveInfo`. Refuse it unless every signer is the
+   app key (`APP_CERT_SHA256`), the package is the one expected, and the
+   version is the asset's label.
+3. Copy it into a `PackageInstaller` session and commit. The APK file is
+   deleted once the session holds the bytes.
+
+The session sets `USER_ACTION_NOT_REQUIRED`. Android then installs without a
+prompt when App Manager is the installer of record of the installed version,
+or is updating itself, and the app targets a recent enough SDK. Otherwise the
+result is `STATUS_PENDING_USER_ACTION` with a confirmation screen:
+`InstallResultReceiver` passes it to the updater, which shows it at once
+while the screen is open and otherwise posts a notification that opens it.
+So each app installed by the browser asks once; after that App Manager is
+its installer of record.
+
+The session also sets `PACKAGE_SOURCE_STORE`. Android 13 and later lock
+"restricted settings", such as DeskLink's accessibility service, for apps
+installed from downloaded or local files, not for apps from a store.
+
+"Update all" installs the manager itself last, because installing it ends
+the app's process.
+
+## Google's developer verification (2027)
+
+From 2027, Google-certified devices refuse to install or update apps whose
+signing key is not registered with Google, whichever app installs them. These
+apps stay unregistered, so each device needs Android's one-time "advanced
+flow" before then. With it on, App Manager works as before; whether
+background updates of unregistered apps still install without a prompt is
+not known yet. `adb install` stays exempt.
+
+## Tested
+
+Built and tested on the JVM (`make check`) and built as a signed release
+APK. Not yet run on a device: the first install, the once-per-app
+confirmation, background updates without a prompt, the self-update and
+DeskLink's restricted settings after an install by App Manager still need a
+check on the Galaxy A56 (One UI 9, Android 17) and the Galaxy Tab S9.

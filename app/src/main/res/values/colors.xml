@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon's blue, the install page's accent. -->
+<resources>
+    <color name="launcher_blue_light">#FF3B82F6</color>
+    <color name="launcher_blue_dark">#FF1D4ED8</color>
+</resources>

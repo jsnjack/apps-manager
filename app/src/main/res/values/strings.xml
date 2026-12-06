@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">App Manager</string>
+
+    <string name="checking">Checking…</string>
+    <string name="never_checked">Not checked yet</string>
+    <string name="checked_at">Checked %1$s</string>
+    <string name="check_failed">Could not check: %1$s</string>
+    <string name="check_now">Check now</string>
+    <string name="update_all">Update all (%1$d)</string>
+
+    <string name="install">Install</string>
+    <string name="update">Update</string>
+    <string name="retry">Retry</string>
+    <string name="open">Open</string>
+
+    <string name="downloading">Downloading, %1$d%%</string>
+    <string name="installing">Installing…</string>
+    <string name="waiting_for_you">Waiting for your confirmation</string>
+    <string name="state_not_installed">Not installed · %1$s · %2$s</string>
+    <string name="state_update">%1$s → %2$s · %3$s</string>
+    <string name="state_up_to_date">%1$s</string>
+    <string name="state_newer">%1$s installed, newer than the release (%2$s)</string>
+    <string name="state_unknown">%1$s installed, release %2$s</string>
+
+    <string name="allow">Allow</string>
+    <string name="app_settings">App settings</string>
+    <string name="setup_install_title">Allow App Manager to install apps</string>
+    <string name="setup_install_text">Android asks once. Until then, every install stops at this settings page.</string>
+    <string name="setup_battery_title">Let App Manager check in the background</string>
+    <string name="setup_battery_text">One UI stops background checks of apps whose battery use is optimised. Allow unrestricted battery use.</string>
+    <string name="setup_stale_title">No background check for a day</string>
+    <string name="setup_stale_text">One UI may have put App Manager to sleep. In its app settings, set Battery to Unrestricted, and remove it from the sleeping apps in Battery, Background usage limits.</string>
+
+    <string name="auto_install">Install updates automatically</string>
+    <plurals name="auto_install_text">
+        <item quantity="one">Checks every hour on Wi-Fi. When this is off, a notification lists the updates instead.</item>
+        <item quantity="other">Checks every %1$d hours on Wi-Fi. When this is off, a notification lists the updates instead.</item>
+    </plurals>
+
+    <string name="channel_action">Needs your tap</string>
+    <string name="channel_result">Installed updates</string>
+    <plurals name="notify_updates_title">
+        <item quantity="one">%1$d update available</item>
+        <item quantity="other">%1$d updates available</item>
+    </plurals>
+    <string name="notify_confirm_title">Confirm installing %1$s</string>
+    <string name="notify_confirm_text">Android asks once per app before App Manager can update it on its own.</string>
+    <string name="notify_installed_title">%1$s updated</string>
+    <string name="notify_installed_text">Version %1$s</string>
+    <string name="notify_failed_title">Could not install %1$s</string>
+</resources>
