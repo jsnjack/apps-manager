@@ -66,6 +66,18 @@ install: build
 logs:
 	adb logcat -s AppManager
 
+# The apps' icons, shown also for apps not installed yet: rendered from the
+# install page's icons in a sibling checkout of jsnjack/android-apps.
+ICON_APPS := desklink streambox wahoo-share wallet weather-widget wristnav apps-manager
+ICON_SRC  ?= ../android-apps/icons
+icons:
+	@command -v magick >/dev/null 2>&1 || { echo "Install ImageMagick with: sudo dnf install ImageMagick"; exit 1; }
+	@mkdir -p app/src/main/res/drawable-nodpi
+	@for app in $(ICON_APPS); do \
+	  out=app/src/main/res/drawable-nodpi/app_icon_$$(echo $$app | tr - _).png; \
+	  magick -background none -density 384 "$(ICON_SRC)/$$app.svg" -resize 192x192 -strip "$$out" && echo "$$out"; \
+	done
+
 # --fail keeps an HTTP error page from replacing a convention file.
 STANDARDS_URL := https://raw.githubusercontent.com/jsnjack/standards/master
 STANDARDS     := AGENTS.universal.md AGENTS.android.md
@@ -116,4 +128,4 @@ publish-apk: release-preflight release-apk
 clean:
 	rm -rf app/build build bin/
 
-.PHONY: version test lint build agents-size check install logs standards release-preflight release-apk release publish-apk clean
+.PHONY: version test lint build agents-size check install logs icons standards release-preflight release-apk release publish-apk clean
