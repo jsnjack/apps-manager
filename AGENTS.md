@@ -58,6 +58,7 @@ calls back into the updater.
 make check        # debug build, JVM tests, Android lint, AGENTS.md size
 make build        # bin/apps-manager.apk
 make test         # JVM tests only
+make lock         # rewrite the Gradle lockfiles after a dependency or toolchain change
 make install      # adb install -r bin/apps-manager.apk
 make logs         # adb logcat -s AppManager
 make release-apk  # bin/release/apps-manager.apk, signed and checked against APP_CERT_SHA256

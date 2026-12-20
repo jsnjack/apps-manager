@@ -58,6 +58,11 @@ make release-apk  # bin/release/apps-manager.apk, minified and signed with the a
 make icons        # the install page's icons as PNGs in res/drawable-nodpi (needs ImageMagick)
 ```
 
+The committed `*.lockfile`s pin every library and Gradle plugin, transitive
+ones included, and the build fails when a resolved version differs from
+them. After changing a dependency or the toolchain, run `make lock` and
+commit the lockfiles with the change.
+
 The version comes from `monova` and the `M`/`m`/`p` commit prefixes, and is
 passed to Gradle as `-PappVersion`; the version code is
 `major*1,000,000 + minor*1,000 + patch`. Without commits it is 0.0.1.
